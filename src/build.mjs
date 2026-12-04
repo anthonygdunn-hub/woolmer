@@ -31,7 +31,7 @@ async function sb(pathq) {
 async function load() {
   if (FIXTURE) return JSON.parse(fs.readFileSync(path.join(ROOT, 'data/fixture.json'), 'utf8'));
   const cols = 'id,slug,name,category,address,postcode,area,hygiene_rating,rated_on,lat,lng,fhrs_id,claimed,featured_until,phone,website,email,description,hours,menu,menu_url,photos,tags';
-  const since = new Date(Date.now() - 36e5 * 24).toISOString();
+  const since = new Date(Date.now() - 36e5 * 24 * 30).toISOString(); // keep 30 days of past events so their pages don't 404
   const [places, stats, settings, events, sport] = await Promise.all([
     sb(`wb_places?select=${cols}&listable=eq.true&order=name`),
     sb('wb_place_stats?select=id,reviews,rating'),
@@ -67,6 +67,7 @@ const evTagList = e => {
 };
 const evTagsHtml = (e, cls = 'ev-tags') => { const l = evTagList(e); return l.length ? `<p class="${cls}">${l.map(k => `<span class="evt evt-${EV_TAGS[k][1]}">${EV_TAGS[k][0]}</span>`).join('')}</p>` : ''; };
 const HOME_LL = [51.1125, -0.862];
+const miles = (p, q) => { const r = Math.PI / 180, x = Math.sin((q.lat - p.lat) * r / 2) ** 2 + Math.cos(p.lat * r) * Math.cos(q.lat * r) * Math.sin((q.lng - p.lng) * r / 2) ** 2; return 3958.8 * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x)); };
 const evMiles = (e, pl) => { const la = e.lat ?? (pl && pl.lat), lo = e.lng ?? (pl && pl.lng); if (la == null || lo == null) return 0; const r = Math.PI / 180, a = Math.sin((la - HOME_LL[0]) * r / 2) ** 2 + Math.cos(HOME_LL[0] * r) * Math.cos(la * r) * Math.sin((lo - HOME_LL[1]) * r / 2) ** 2; return 3958.8 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)); };
 const evSlug = e => `${slugify(e.title).slice(0, 60)}-${ukDay(e.starts_at)}-${String(e.id).slice(0, 4)}`;
 const evPath = e => `/whats-on/${evSlug(e)}/`;
@@ -475,10 +476,13 @@ ${groups.map(([c, l]) => `<section class="sec" style="padding-bottom:0"><div cla
       geo: p.lat ? { '@type': 'GeoCoordinates', latitude: p.lat, longitude: p.lng } : undefined,
       aggregateRating: st && st.reviews ? { '@type': 'AggregateRating', ratingValue: st.rating, reviewCount: st.reviews } : undefined,
     };
+    const near = p.lat ? places.filter(q => q.id !== p.id && q.category === p.category && q.lat).map(q => [q, miles(p, q)]).sort((a, b) => a[1] - b[1]).slice(0, 6) : [];
+    const hrsFact = hours ? (() => { const open = DAYS.filter(([k]) => hours[k] && !/closed/i.test(hours[k])); return open.length ? `It's open ${open.length === 7 ? 'every day' : open.length + ' days a week'}${hours.mon && !/closed/i.test(hours.mon) ? `, with Monday hours of ${hours.mon}` : ''}.` : ''; })() : '';
+    const intro = p.description ? '' : [`${p.name} is in ${p.area || 'Bordon'}, East Hampshire${addr ? `, at ${addr}` : ''}, and is listed on woolmer under ${(c ? c.name : p.category).replace(/&/g, 'and')}.`, hrsFact, /^[0-5]$/.test(p.hygiene_rating || '') ? `The Food Standards Agency gave it a food hygiene rating of ${p.hygiene_rating} out of 5${p.rated_on ? ` when it was inspected in ${new Date(p.rated_on).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}` : ''}.` : '', p.phone ? `You can call them on ${p.phone}.` : ''].filter(Boolean).join(' ');
     const dirUrl = p.lat ? `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name + ' ' + addr)}`;
     if (wantsMockup(p)) files[`mockup/${p.slug}/index.html`] = mockupPage(p, { SITE, SB_URL, SB_KEY, iconSvg: c && ICONS[c.icon] ? `<svg viewBox="0 0 20 20" aria-hidden="true">${ICONS[c.icon]}</svg>` : '' });
     files[`p/${p.slug}/index.html`] = page({
-      title: `${p.name}, ${p.area || 'Bordon'} — ${c ? c.name : p.category} — woolmer`,
+      title: `${p.name}, ${p.area || 'Bordon'}: ${p.fhrs_id ? (menu && menu.length ? 'menu, opening hours and hygiene rating' : 'opening hours and food hygiene rating') : hours ? 'opening hours, phone and directions' : 'address, phone and directions'} | woolmer`,
       desc: p.description ? p.description.slice(0, 155) : (p.fhrs_id ? `${p.name} in ${p.area || 'Bordon'}${p.postcode ? ' (' + p.postcode + ')' : ''}: food hygiene rating ${/^[0-5]$/.test(p.hygiene_rating || '') ? p.hygiene_rating + ' out of 5' : 'pending'}, address and opening hours${REV ? ', plus local reviews' : ''}.` : `${p.name}, ${p.category.toLowerCase()} in ${p.area || 'Bordon'}${p.postcode ? ' (' + p.postcode + ')' : ''}: address, phone and opening hours${REV ? ', plus local reviews' : ''}.`),
       path: `/p/${p.slug}/`,
       jsonld: ld,
@@ -497,9 +501,11 @@ ${groups.map(([c, l]) => `<section class="sec" style="padding-bottom:0"><div cla
     <div id="deal-slot"></div>
     ${photo1(p) ? `<figure class="place-photo"><img src="${esc(photo1(p).src)}" alt="${esc(photo1(p).alt || p.name)}"><figcaption>${photo1(p).link ? `<a href="${esc(photo1(p).link)}" rel="nofollow noopener" target="_blank">Photo</a>` : 'Photo'}${photo1(p).credit ? ' by ' + esc(photo1(p).credit) : ''}${photo1(p).lic ? ', ' + esc(photo1(p).lic) : ''}</figcaption></figure>` : ''}
     ${p.description ? `<div class="panel"><h2>About</h2><p style="margin:0">${esc(p.description)}</p>${(p.tags || []).length ? `<div class="tags">${p.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}</div>` : ''}
+    ${intro ? `<div class="panel"><h2>About ${esc(p.name)}</h2><p style="margin:0">${esc(intro)}</p></div>` : ''}
     ${menu && menu.length ? `<div class="panel" id="menu"><h2>Menu</h2>${menu.map(s => `<div class="menu-sec"><h3>${esc(s.section)}</h3>${(s.items || []).map(i => `<div class="menu-item"><span>${esc(i.name)}${i.desc ? `<small>${esc(i.desc)}</small>` : ''}</span>${i.price ? `<strong>£${esc(String(i.price).replace(/^£/, ''))}</strong>` : ''}</div>`).join('')}</div>`).join('')}<p class="muted" style="font-size:13px;margin:14px 0 0">Prices set by the business. Check allergens with them before you order.</p></div>` : ''}
     <div class="panel" id="reviews"><h2>Local reviews</h2><div id="reviews-list"><p class="muted">Loading reviews…</p></div><div id="review-cta"></div><div class="rv-else"><p class="meta">Read what people say elsewhere</p><div class="rv-links"><a class="rv-link" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(p.name + ' ' + (p.postcode || p.area || 'Bordon'))}" rel="noopener nofollow" target="_blank"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Google Maps</span></a><a class="rv-link" href="https://www.tripadvisor.co.uk/Search?q=${encodeURIComponent(p.name + ' ' + (p.postcode || p.area || 'Bordon'))}" rel="noopener nofollow" target="_blank"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9 11h.01M12 11h.01M15 11h.01"/></svg><span>Tripadvisor</span></a></div></div></div>
     <div class="panel" id="questions"><h2>Questions</h2><div id="q-list"><p class="muted">Loading…</p></div><div id="q-cta"></div></div>
+    ${near.length ? `<div class="panel"><h2>More ${esc((c ? c.name : p.category).toLowerCase())} nearby</h2><ul class="near-list" style="margin:0;padding-left:18px">${near.map(([q, d]) => `<li><a href="/p/${q.slug}/">${esc(q.name)}</a>, ${esc(q.area || 'Bordon')} <span class="muted">(${d < 0.1 ? 'next door' : d.toFixed(1) + ' miles'})</span></li>`).join('')}</ul></div>` : ''}
   </div>
   <aside class="place-side">
     <div class="panel pmore" id="pmore" hidden></div>
@@ -647,7 +653,7 @@ ${groups.map(([c, l]) => `<section class="sec" style="padding-bottom:0"><div cla
       ${e.price ? `<div><dt>Price</dt><dd>${esc(e.price)}</dd></div>` : ''}
     </dl>
     ${e.details ? `<p class="evp-det">${esc(e.details)}</p>` : ''}
-    <div class="evp-acts">${e.url ? `<a class="btn btn-navy" href="${esc(e.url)}" rel="nofollow noopener" target="_blank">${tl.includes('book') || /£/.test(e.price || '') ? 'Tickets and details' : 'More details'}</a>` : ''}<button class="btn btn-ghost" type="button" data-save-ev="${esc(e.id)}" aria-pressed="false">♡ Save</button><a class="btn btn-ghost" href="event.ics" download>Add to calendar</a><a class="btn btn-ghost" href="${esc(dirs)}" rel="noopener" target="_blank">Directions</a><button class="btn btn-ghost" type="button" data-share>Share</button></div>
+    <div class="evp-acts">${e.url ? `<a class="btn btn-navy" href="${esc(e.url)}" rel="nofollow noopener" target="_blank">${tl.includes('book') || /£/.test(e.price || '') ? 'Tickets and details' : 'More details'}</a>` : ''}<button class="btn btn-ghost" type="button" data-save-ev="${esc(e.id)}" aria-pressed="false">♡ Save</button><a class="btn btn-ghost" href="event.ics" rel="nofollow" download>Add to calendar</a><a class="btn btn-ghost" href="${esc(dirs)}" rel="noopener" target="_blank">Directions</a><button class="btn btn-ghost" type="button" data-share>Share</button></div>
     <p class="muted" style="font-size:13px;margin-top:18px">Details can change, so check with the organiser before you set off. Running this event? <a href="mailto:info@woolmer.info?subject=${encodeURIComponent('Event: ' + e.title)}">Tell us about changes</a>.</p>
     ${suMini('event')}
   </div>
@@ -656,6 +662,21 @@ ${groups.map(([c, l]) => `<section class="sec" style="padding-bottom:0"><div cla
 <script>document.querySelectorAll('[data-share]').forEach(function(b){b.onclick=function(){var d={title:document.title,url:location.href};if(navigator.share)navigator.share(d).catch(function(){});else if(navigator.clipboard)navigator.clipboard.writeText(location.href).then(function(){b.textContent='Link copied';});};});</script>`,
     });
     sitemap.push(evPath(e));
+  }
+  // past events (last 30 days): keep the page so links and searches don't hit a 404, but tell Google not to index it
+  for (const e of (data.events || []).filter(x => evEnd(x) <= new Date())) {
+    const pl = e.place_id && byId[e.place_id];
+    const where = pl ? pl.name : (e.venue || 'Whitehill & Bordon');
+    const mi = evMiles(e, pl);
+    const next = upcoming.filter(x => evMiles(x, x.place_id && byId[x.place_id]) <= Math.max(10, mi + 5)).slice(0, 6);
+    files[`whats-on/${evSlug(e)}/index.html`] = page({
+      title: `${e.title} (finished) — What's on near Bordon | woolmer`,
+      desc: `${e.title} at ${where} has finished. See what's on next around Whitehill & Bordon.`,
+      path: evPath(e),
+      noindex: true,
+      body: `<section class="ph dk"><div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/whats-on/">What's on</a></nav><h1>${esc(e.title)}</h1><p>This event at ${esc(where)}${e.town ? ', ' + esc(e.town) : ''} was on ${esc(fmt(e.starts_at, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}. It has now finished.</p></div></section>
+<section class="sec"><div class="wrap">${next.length ? `<h2 class="wo-h">Coming up instead</h2><div class="evs">${next.map(x => evCard(x, byId)).join('')}</div>` : ''}<p style="margin-top:20px"><a class="btn btn-navy" href="/whats-on/">See everything on</a></p></div></section>`,
+    });
   }
   files['events.json'] = JSON.stringify(upcoming.map(e => { const pl = e.place_id && byId[e.place_id]; return { ...e, place: pl ? { slug: pl.slug, name: pl.name, lat: pl.lat, lng: pl.lng } : null }; }));
 
@@ -781,7 +802,7 @@ ${groups.map(([c, l]) => `<section class="sec" style="padding-bottom:0"><div cla
   // old café URL from before accents were handled
   files['caf-s-and-restaurants/index.html'] = `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><title>Cafés & restaurants — woolmer</title><meta name="robots" content="noindex"><link rel="canonical" href="${SITE}/cafes-and-restaurants/"><meta http-equiv="refresh" content="0;url=/cafes-and-restaurants/"></head><body><p><a href="/cafes-and-restaurants/">Cafés & restaurants</a></p></body></html>\n`;
   files['sitemap.xml'] = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${sitemap.map(u => `<url><loc>${SITE}${u}</loc></url>`).join('')}</urlset>\n`;
-  files['robots.txt'] = `User-agent: *\nAllow: /\nDisallow: /account/\nDisallow: /claim/\nDisallow: /admin/\nDisallow: /mockup/\nSitemap: ${SITE}/sitemap.xml\n`;
+  files['robots.txt'] = `User-agent: *\nAllow: /\nDisallow: /account/\nDisallow: /claim/\nDisallow: /admin/\nDisallow: /mockup/\nDisallow: /*.ics$\nSitemap: ${SITE}/sitemap.xml\n`;
   files['CNAME'] = 'woolmer.info\n';
   files['.nojekyll'] = '';
   return files;
