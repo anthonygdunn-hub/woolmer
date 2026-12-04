@@ -46,6 +46,7 @@ export default function issaya(p, { SITE, chrome: C, esc }) {
           <h3>${esc(m.n)}${m.jp ? ` <span class="jp" lang="ja">${m.jp}</span>` : ''}</h3>
           <p class="ddesc">${esc(m.d)}</p>
           <div class="dfoot"><span class="price" data-r="${m.r}" data-l="${m.l}">£${m.r}</span><span class="alg">Allergens: ${esc(m.a)}</span></div>
+          <div class="adds"><button type="button" class="add" data-n="${esc(m.n)}" data-s="Regular" data-p="${m.r}">+ Regular £${m.r}</button><button type="button" class="add" data-n="${esc(m.n)}" data-s="Large" data-p="${m.l}">+ Large £${m.l}</button></div>
         </div>
       </article>`).join('');
 
@@ -146,6 +147,39 @@ footer.f .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wra
 nav.links{display:none}.story,.visit{grid-template-columns:1fr}.steps{grid-template-columns:1fr}.gallery{grid-template-columns:1fr 1fr;grid-template-rows:180px 180px 180px}.gallery img:first-child{grid-column:span 2;grid-row:auto}
 section.s{padding:64px 0}.band div{padding:28px}header.top{top:0}
 .mobile-call{display:flex;position:fixed;left:14px;right:14px;bottom:14px;z-index:55;justify-content:center}.float{bottom:84px}}
+
+/* online ordering (demo) */
+.adds{display:flex;gap:8px;margin-top:14px}
+.add{flex:1;border:0;border-radius:999px;padding:11px 10px;font:600 14px Inter,sans-serif;cursor:pointer;background:var(--soft);color:var(--ink);transition:background .2s,color .2s,transform .15s}
+.add:hover{background:var(--a);color:#fff}.add:active{transform:scale(.97)}.add.done{background:#2F7D4A;color:#fff}
+.bk-btn{display:inline-flex;align-items:center;gap:8px;border:0;background:var(--ink);color:#fff;border-radius:999px;padding:9px 16px;font:600 14px Inter,sans-serif;cursor:pointer}
+.bk-btn svg{width:18px;height:18px}.bk-btn span{background:var(--a2);color:var(--ink);border-radius:999px;min-width:22px;height:22px;display:inline-grid;place-items:center;font-size:12px;font-weight:800}
+.bk-btn.bump{animation:bump .35s}@keyframes bump{50%{transform:scale(1.08)}}
+.drawer{position:fixed;inset:0;z-index:80;display:none}.drawer.on{display:block}
+.drawer .scrim{position:absolute;inset:0;background:rgba(15,17,35,.5)}
+.drawer .panel{position:absolute;right:0;top:0;bottom:0;width:min(440px,100%);background:var(--paper);display:flex;flex-direction:column;box-shadow:-20px 0 50px -20px rgba(0,0,0,.5);animation:slide .25s ease-out}
+@keyframes slide{from{transform:translateX(40px);opacity:.4}}
+.dhead{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid color-mix(in srgb,var(--ink) 10%,transparent)}
+.dhead h3{font-size:22px}.x{border:0;background:var(--soft);width:36px;height:36px;border-radius:50%;font-size:20px;cursor:pointer}
+.demo{background:#FFF4D6;color:#5A4300;font-size:13px;padding:10px 22px;line-height:1.45}
+.dbodyw{flex:1;overflow:auto;padding:16px 22px}
+.line{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:12px 0;border-bottom:1px dashed color-mix(in srgb,var(--ink) 15%,transparent)}
+.line b{font-size:15px}.line small{opacity:.65}.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:30px;height:30px;border-radius:50%;border:1px solid color-mix(in srgb,var(--ink) 20%,transparent);background:#fff;font-size:16px;cursor:pointer}
+.empty{text-align:center;opacity:.7;padding:40px 0}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:999px;padding:4px;margin:16px 0}
+.seg button{border:0;background:none;padding:10px;border-radius:999px;font:600 14px Inter,sans-serif;cursor:pointer;color:var(--ink)}.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.fld{display:grid;gap:6px;margin:12px 0;font-size:14px;font-weight:600}.fld input,.fld select,.fld textarea{font:15px Inter,sans-serif;padding:11px 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--ink) 20%,transparent);background:#fff}
+.dfootw{padding:16px 22px 22px;border-top:1px solid color-mix(in srgb,var(--ink) 10%,transparent);background:#fff}
+.sum{display:flex;justify-content:space-between;font-size:15px;margin:4px 0}.sum.t{font-weight:800;font-size:19px;margin-top:8px}
+.go{width:100%;justify-content:center;border:0;cursor:pointer;font-size:16px;margin-top:12px}.go[disabled]{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.paybox{background:#fff;border-radius:16px;padding:18px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 10%,transparent);margin:14px 0}
+.paybtn{width:100%;border:0;border-radius:12px;padding:14px;font:700 16px Inter,sans-serif;cursor:pointer;margin-top:10px}
+.paybtn.ap{background:#000;color:#fff}.paybtn.card{background:var(--a);color:#fff}
+.ticket{background:#fff;border-radius:16px;padding:18px;font:14px/1.5 ui-monospace,Menlo,monospace;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 12%,transparent);white-space:pre-wrap}
+.tick{width:64px;height:64px;border-radius:50%;background:#2F7D4A;color:#fff;display:grid;place-items:center;font-size:32px;margin:10px auto}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-weight:600;font-size:14px;z-index:90;opacity:0;transition:opacity .2s;pointer-events:none}.toast.on{opacity:1}
+@media (max-width:900px){.open{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head><body>
@@ -154,7 +188,8 @@ ${C.bar}
 <header class="top"><div class="wrap">
   <a class="brand" href="#top"><img src="${IMG.logo}" alt="Issaya logo"><span><b>Issaya</b><small>Thai &amp; Japanese · Bordon</small></span></a>
   <nav class="links"><a href="#story">Our story</a><a href="#menu">Menu</a><a href="#order">Order</a><a href="#visit">Hours &amp; contact</a></nav>
-  <span class="open" id="open"><i></i><span>Mon–Sat 11.30am–9pm</span></span>
+  <div style="display:flex;gap:10px;align-items:center"><span class="open" id="open"><i></i><span>Mon–Sat 11.30am–9pm</span></span>
+  <button type="button" class="bk-btn" id="bkOpen" aria-label="Open basket"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span id="bkCount">0</span><b id="bkTotal">£0.00</b></button></div>
 </div></header>
 
 <section class="hero" id="top"><div class="bg" role="img" aria-label="Issaya curry, rice and katsu with takeaway bags"></div><div class="wrap">
@@ -162,7 +197,7 @@ ${C.bar}
     <p class="eyebrow" style="color:var(--a2)">Thai &amp; Japanese takeaway · Bordon</p>
     <h1>Family recipes,<br><em>cooked fresh</em> in Bordon.</h1>
     <p class="lead">Six years of Thai curries and Japanese katsu, cooked in our own kitchen from family recipes and brought to your door by our own drivers.</p>
-    <div class="ctas"><a class="btn" href="${TEL}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>Order: ${PHONE}</a><a class="btn line" href="#menu">See the menu</a></div>
+    <div class="ctas"><a class="btn" href="${TEL}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>Order: ${PHONE}</a><a class="btn line" href="#menu">Order online</a></div>
   </div>
   <div class="kanji" aria-hidden="true">雨季</div>
 </div></section>
@@ -247,7 +282,18 @@ ${C.bar}
   <p>Concept website by <a href="https://dunnworks.io/?utm_source=woolmer&utm_medium=referral&utm_campaign=mockup">Dunnworks</a> · Not the official Issaya site</p>
 </div></footer>
 
-<div class="mobile-call"><a class="btn" href="${TEL}">📞 Call to order · ${PHONE}</a></div>
+<div class="mobile-call" id="mBar"><a class="btn" href="${TEL}">📞 Call to order · ${PHONE}</a></div>
+
+<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+  <div class="scrim" data-close></div>
+  <div class="panel">
+    <div class="dhead"><h3 id="dTitle">Your order</h3><button type="button" class="x" data-close aria-label="Close">×</button></div>
+    <div class="demo"><b>Demo ordering.</b> This shows how online ordering would work on Issaya's own site. No payment is taken and no order is sent. To order for real, call ${PHONE}.</div>
+    <div class="dbodyw" id="dBody"></div>
+    <div class="dfootw" id="dFoot"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
 ${C.float}
 <script>(function(){
   var sz=document.querySelectorAll('.size button');sz.forEach(function(b){b.addEventListener('click',function(){var s=b.dataset.s;sz.forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});document.querySelectorAll('.price').forEach(function(p){p.textContent='£'+p.dataset[s];});});});
@@ -255,6 +301,57 @@ ${C.float}
     var days={Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6},d=days[o.weekday],m=(+o.hour)*60+(+o.minute),on=d>=1&&d<=6&&m>=690&&m<1260;
     var el=document.getElementById('open');if(on){el.classList.add('on');el.lastChild.textContent='Open now · until 9pm';}else{el.lastChild.textContent=d===0||(d===6&&m>=1260)?'Closed · back Monday 11.30am':'Closed · opens '+(m<690?'today':'tomorrow')+' 11.30am';}
     var row=document.querySelector('#hrs tr[data-d="'+d+'"]');if(row)row.classList.add('today');}catch(e){}
+})();</script>
+
+<script>(function(){
+  var AREAS=${JSON.stringify(AREAS)}, B=[], mode='collect', step='basket', $=function(id){return document.getElementById(id)};
+  var money=function(n){return '£'+n.toFixed(2)}, sub=function(){return B.reduce(function(t,l){return t+l.p*l.q},0)}, cnt=function(){return B.reduce(function(t,l){return t+l.q},0)};
+  var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+  function toast(t){var e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove('on')},1600)}
+  function sync(){$('bkCount').textContent=cnt();$('bkTotal').textContent=money(sub());var b=$('bkOpen');b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump');
+    var m=$('mBar');m.innerHTML=cnt()?'<button type="button" class="btn go" style="margin:0" id="mBk">View basket · '+cnt()+' item'+(cnt()>1?'s':'')+' · '+money(sub())+'</button>':'<a class="btn" href="${TEL}">📞 Call to order · ${PHONE}</a>';
+    if($('mBk'))$('mBk').onclick=open; if($('drawer').classList.contains('on'))render();}
+  document.querySelectorAll('.add').forEach(function(b){b.addEventListener('click',function(){
+    var k=b.dataset.n+'|'+b.dataset.s,l=B.filter(function(x){return x.k===k})[0];
+    if(l)l.q++;else B.push({k:k,n:b.dataset.n,s:b.dataset.s,p:+b.dataset.p,q:1});
+    b.classList.add('done');var t=b.textContent;b.textContent='✓ Added';setTimeout(function(){b.classList.remove('done');b.textContent=t},900);
+    toast(b.dataset.n+' ('+b.dataset.s.toLowerCase()+') added');sync();});});
+  function open(){step='basket';render();$('drawer').classList.add('on');document.body.style.overflow='hidden'}
+  function close(){$('drawer').classList.remove('on');document.body.style.overflow=''}
+  $('bkOpen').onclick=open;document.querySelectorAll('[data-close]').forEach(function(e){e.onclick=close});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+  function slots(){var o=['As soon as possible'];for(var h=12;h<=20;h++){o.push(h+':00');o.push(h+':30')}return o.map(function(x){return '<option>'+x+'</option>'}).join('')}
+  function render(){var body=$('dBody'),foot=$('dFoot');
+    if(step==='basket'){
+      $('dTitle').textContent='Your order';
+      if(!B.length){body.innerHTML='<div class="empty"><p style="font-size:40px;margin:0">🥡</p><p>Your basket is empty.<br>Add a dish from the menu to get started.</p></div>';foot.innerHTML='<button class="btn go" data-close type="button">Browse the menu</button>';foot.querySelector('[data-close]').onclick=close;return}
+      body.innerHTML=B.map(function(l,i){return '<div class="line"><div><b>'+esc(l.n)+'</b><br><small>'+l.s+' · '+money(l.p)+' each</small></div><div style="text-align:right"><b>'+money(l.p*l.q)+'</b><div class="qty" style="margin-top:6px"><button type="button" data-i="'+i+'" data-d="-1" aria-label="One less">−</button><span>'+l.q+'</span><button type="button" data-i="'+i+'" data-d="1" aria-label="One more">+</button></div></div></div>'}).join('')+
+        '<div class="seg" role="group" aria-label="Collection or delivery"><button type="button" data-m="collect" aria-pressed="'+(mode==='collect')+'">Collection</button><button type="button" data-m="deliver" aria-pressed="'+(mode==='deliver')+'">Delivery</button></div>'+
+        (mode==='deliver'?'<label class="fld">Delivering to<select id="area">'+AREAS.map(function(a){return '<option>'+a+'</option>'}).join('')+'</select></label><p style="font-size:13px;opacity:.7;margin:0">Delivered by Issaya&#39;s own drivers. Any delivery charge would be shown here before you pay.</p>':'<p style="font-size:13px;opacity:.7;margin:0">Collect from our Bordon kitchen.</p>')+
+        '<label class="fld">When<select id="when">'+slots()+'</select></label><label class="fld">Allergies or requests<textarea id="note" rows="2" placeholder="e.g. extra spicy, no peanuts"></textarea></label>';
+      body.querySelectorAll('.qty button').forEach(function(b){b.onclick=function(){var l=B[+b.dataset.i];l.q+=+b.dataset.d;if(l.q<1)B.splice(+b.dataset.i,1);sync();render()}});
+      body.querySelectorAll('.seg button').forEach(function(b){b.onclick=function(){mode=b.dataset.m;render()}});
+      foot.innerHTML='<div class="sum"><span>Subtotal</span><span>'+money(sub())+'</span></div><div class="sum t"><span>Total</span><span>'+money(sub())+'</span></div><button class="btn go" type="button" id="toPay">Continue to payment</button>';
+      $('toPay').onclick=function(){window._o={when:$('when').value,note:$('note').value,area:mode==='deliver'&&$('area')?$('area').value:''};step='pay';render()};
+    } else if(step==='pay'){
+      $('dTitle').textContent='Pay';
+      body.innerHTML='<p style="margin:0 0 6px;opacity:.75">'+(mode==='deliver'?'Delivery to '+esc(window._o.area):'Collection from Bordon')+' · '+esc(window._o.when)+'</p>'+
+        '<div class="paybox"><b>'+cnt()+' item'+(cnt()>1?'s':'')+'</b><span style="float:right;font-weight:800">'+money(sub())+'</span>'+
+        '<button type="button" class="paybtn ap" data-pay> Pay</button><button type="button" class="paybtn card" data-pay>Pay by card</button>'+
+        '<p style="font-size:12px;opacity:.6;margin:12px 0 0">On the real site, payment would be handled securely by Stripe, with Apple Pay, Google Pay and cards. In this demo nothing is charged and no card details are asked for.</p></div>'+
+        '<button type="button" class="btn ghost" id="back" style="background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 25%,transparent)">← Back to basket</button>';
+      foot.innerHTML='';$('back').onclick=function(){step='basket';render()};
+      body.querySelectorAll('[data-pay]').forEach(function(b){b.onclick=function(){b.textContent='Processing…';setTimeout(function(){step='done';render()},900)}});
+    } else {
+      var no='IS-'+String(Math.floor(1000+Math.random()*9000));
+      $('dTitle').textContent='Order placed (demo)';
+      var lines=B.map(function(l){return l.q+' x '+l.n+' ('+l.s+')'+'\\n    '+money(l.p*l.q)}).join('\\n');
+      body.innerHTML='<div class="tick">✓</div><h3 style="text-align:center;font-size:24px">Thank you!</h3><p style="text-align:center;opacity:.75;margin:6px 0 18px">In the real version you&#39;d get a confirmation text and email, and Issaya would get the ticket below straight away, by email and on their phone or kitchen printer.</p>'+
+        '<p class="eyebrow">What Issaya receives</p><div class="ticket">ISSAYA · NEW ORDER '+no+'\\n'+(mode==='deliver'?'DELIVERY · '+window._o.area:'COLLECTION')+' · '+window._o.when+'\\n--------------------------------\\n'+esc(lines)+'\\n--------------------------------\\nTOTAL PAID  '+money(sub())+(window._o.note?'\\nNOTE: '+esc(window._o.note):'')+'</div>';
+      foot.innerHTML='<button class="btn go" type="button" id="again">Start a new order</button>';
+      $('again').onclick=function(){B=[];sync();step='basket';close()};
+    }
+  }
 })();</script>
 ${C.script}
 </body></html>`;
