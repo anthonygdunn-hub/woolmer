@@ -158,7 +158,7 @@ const TAB_ICONS = {
   heart: ic('<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>'),
   user: ic('<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1.2-3.6 4-5.5 7-5.5s5.8 1.9 7 5.5"/>'),
 };
-const NAV = [['Takeaways', '/takeaways/'], ['Pubs & bars', '/pubs-and-bars/'], ['Cafés', '/cafes-and-restaurants/'], ['Shops', '/shops/'], ["What's on", '/whats-on/'], ['Sport', '/sport/'], ['Ask the town', '/ask/']];
+const NAV = [['Takeaways', '/takeaways/'], ['Pubs & bars', '/pubs-and-bars/'], ['Cafés', '/cafes-and-restaurants/'], ['Shops', '/shops/'], ['Hair & beauty', '/hair-and-beauty/'], ["What's on", '/whats-on/'], ['Sport', '/sport/'], ['Ask the town', '/ask/']];
 const DW_TILE = `<section class="dw-tile-wrap"><div class="wrap"><div class="dw-tile">
   <div class="dw-tile-art" aria-hidden="true"><span></span><span></span><span></span></div>
   <div class="dw-tile-txt"><p class="eyebrow">For local businesses</p><h2>See your new website before you pay a penny</h2><p>Every local business on woolmer has a free mock-up website waiting. Find yours and tap <b>See your mock-up site</b>. Dunnworks, the Bordon studio that built woolmer, can make it real from £750, with no monthly fees.</p></div>
@@ -394,6 +394,28 @@ ${signupBlock}`,
     });
   }
 
+  // ---- hair & beauty: one menu page for hairdressers, barbers, nails, beauty and massage
+  {
+    const groups = [['Hair & barbers', 'Hairdressers, barbers and tattoos'], ['Health & beauty', 'Nails, beauty salons, aesthetics, massage and spas']].map(([n, b]) => [catBySlug[n], b, places.filter(p => p.category === n).sort(sortPlaces)]).filter(([c, , l]) => c && l.length);
+    const all = groups.flatMap(([, , l]) => l);
+    const pins = all.filter(p => p.lat && p.lng).map(p => ({ n: p.name, s: p.slug, lat: p.lat, lng: p.lng }));
+    sitemap.push('/hair-and-beauty/');
+    files['hair-and-beauty/index.html'] = page({
+      title: 'Hair & beauty in Bordon & Whitehill: hairdressers, barbers, nails and salons | woolmer',
+      desc: `${all.length} hairdressers, barbers, nail bars, beauty salons and massage therapists in Bordon, Whitehill, Lindford and nearby, with maps and opening hours.`,
+      path: '/hair-and-beauty/',
+      jsonld: { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Hair & beauty in Whitehill & Bordon', numberOfItems: all.length, itemListElement: all.slice(0, 50).map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}/p/${p.slug}/`, name: p.name })) },
+      head: pins.length ? '<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">' : '',
+      scripts: pins.length ? '<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>' : '',
+      body: `<section class="ph dk"><div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / Hair &amp; beauty</nav><h1>Hair &amp; beauty in Whitehill &amp; Bordon</h1><p>Hairdressers, barbers, nail bars, beauty salons and massage. ${all.length} places.</p><div class="chips" style="margin-top:14px">${groups.map(([c, b, l]) => `<a class="chip" href="#${c.slug}">${esc(c.name === 'Health & beauty' ? 'Nails, beauty & massage' : c.name)} (${l.length})</a>`).join('')}</div></div></section>
+<section class="sec" style="padding-top:28px"><div class="wrap">
+  ${pins.length ? `<div class="map map-lg" id="map" data-pins="${esc(JSON.stringify(pins))}" role="region" aria-label="Map of hair and beauty places" style="margin-bottom:24px"></div>` : ''}
+  ${groups.map(([c, b, l]) => `<div class="sec-head" id="${c.slug}" style="margin-top:8px"><h2>${esc(c.name === 'Health & beauty' ? 'Nails, beauty & massage' : c.name)}</h2><a href="/${c.slug}/">See all</a></div><p class="muted" style="margin:-6px 0 16px">${esc(b)}</p><div class="grid" style="margin-bottom:32px">${l.map(p => card(p, stats[p.id])).join('')}</div>`).join('')}
+  <div class="cat-ctas"><a class="panel cta-add" href="/add/?c=${encodeURIComponent('Health & beauty')}"><b>Run a salon or barbers?</b><span>Add it to woolmer free →</span></a><a class="panel cta-ask" href="/ask/"><b>Need a recommendation?</b><span>Ask the town and locals will answer →</span></a></div>
+</div></section>`,
+    });
+  }
+
   // ---- landing pages for what local people actually search for
   {
     const londonDay = d => new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(d).slice(0, 10);
@@ -528,7 +550,7 @@ ${groups.map(([c, l]) => `<section class="sec" style="padding-bottom:0"><div cla
   }
 
   // old category URLs
-  for (const [from, to] of [['health-and-care', 'doctors-dentists-and-vets'], ['hair-and-beauty', 'hair-and-barbers']]) {
+  for (const [from, to] of [['health-and-care', 'doctors-dentists-and-vets']]) {
     files[`${from}/index.html`] = `<!doctype html><meta charset="utf-8"><title>Moved</title><link rel="canonical" href="https://woolmer.info/${to}/"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=/${to}/"><a href="/${to}/">This page has moved</a>`;
   }
 
