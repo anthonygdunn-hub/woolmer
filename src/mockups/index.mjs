@@ -3,9 +3,11 @@
 import issaya from './issaya.mjs';
 import boras from './boras.mjs';
 import nailLounge from './nail-lounge.mjs';
+import friedChickenRanch from './fried-chicken-ranch.mjs';
 
 export const BESPOKE = {
   'issaya-the-shed': issaya,
   'boras-fish-and-chips': boras,
   'nail-lounge-bordon': nailLounge,
+  'fried-chicken-ranch': friedChickenRanch,
 };
