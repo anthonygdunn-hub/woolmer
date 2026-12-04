@@ -13,6 +13,8 @@ export function wantsMockup(p) {
   return true;
 }
 
+import { BESPOKE } from './mockups/index.mjs';
+
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const DW = 'https://dunnworks.io/?utm_source=woolmer&utm_medium=referral&utm_campaign=mockup';
 const DAYS = [['mon', 'Monday'], ['tue', 'Tuesday'], ['wed', 'Wednesday'], ['thu', 'Thursday'], ['fri', 'Friday'], ['sat', 'Saturday'], ['sun', 'Sunday']];
@@ -100,7 +102,29 @@ function menuHtml(menu) {
   return menu.slice(0, 8).map((s) => `<div class="msec"><h3>${esc(s.section)}</h3>${(s.items || []).slice(0, 14).map((i) => `<div class="mitem"><div><b>${esc(i.name)}</b>${i.desc ? `<small>${esc(i.desc)}</small>` : ''}</div>${i.price ? `<span>£${esc(String(i.price).replace(/^£/, ''))}</span>` : ''}</div>`).join('')}</div>`).join('');
 }
 
-export function mockupPage(p, { SITE, iconSvg, SB_URL: SB_URL_M, SB_KEY: SB_KEY_M }) {
+// Shared Dunnworks wrapper: concept banner, floating pitch and view tracking, used by every mock-up
+export function dwChrome(p, { SITE, SB_URL: SB_URL_M, SB_KEY: SB_KEY_M }) {
+  const name = p.name;
+  return {
+    css: `.dw{position:sticky;top:0;z-index:50;background:#0C243C;color:#fff;font:13px/1.4 Inter,system-ui,sans-serif}
+.dw .wrap{max-width:1120px;margin:0 auto;padding:9px 22px;display:flex;gap:10px 18px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.dw b{color:#FF862F}.dw a{color:#fff}.dw .go{background:#55C2C3;color:#0C243C;font-weight:700;text-decoration:none;padding:7px 14px;border-radius:999px;white-space:nowrap}
+.dw .back{color:#B9C6D2;white-space:nowrap}
+.float{position:fixed;right:18px;bottom:18px;z-index:60;background:#0C243C;color:#fff;border-radius:18px;padding:16px 18px;max-width:300px;box-shadow:0 24px 50px -20px rgba(0,0,0,.55);font:14px/1.45 Inter,system-ui,sans-serif}
+.float b{display:block;font-size:15px;margin-bottom:4px}.float a{display:inline-block;margin-top:10px;background:#FF862F;color:#fff;font-weight:700;text-decoration:none;padding:9px 16px;border-radius:999px}
+.float button{position:absolute;top:6px;right:8px;background:none;border:0;color:#B9C6D2;font-size:20px;cursor:pointer}
+@media (max-width:860px){.dw{position:relative}}`,
+    bar: `<div class="dw"><div class="wrap"><span><b>Website concept by Dunnworks.</b> This is not ${esc(name)}'s official website. It's a free mock-up of what theirs could look like.</span><span style="display:flex;gap:14px;align-items:center"><a class="back" href="${SITE}/p/${esc(p.slug)}/">← Back to woolmer</a><a class="go" href="${DW}&utm_content=${encodeURIComponent(p.slug)}">Get this built</a></span></div></div>`,
+    float: `<div class="float" id="fl"><button type="button" aria-label="Close" onclick="this.parentNode.remove()">×</button><b>Like it? It could be yours.</b>Is this your business? Dunnworks will build you a real site like this from £750, with no monthly fees. Free changes until you love it.<br><a href="${DW}&utm_content=${encodeURIComponent(p.slug)}">Talk to Dunnworks</a></div>
+`,
+    script: `<script>(function(){var U=${JSON.stringify(SB_URL_M || '')},K=${JSON.stringify(SB_KEY_M || '')};try{if(localStorage.getItem('wb_me')==='1')return;}catch(e){}if(!U||/^(localhost|127\.)/.test(location.hostname))return;var h=function(ev,l){try{fetch(U+'/rest/v1/wb_hits',{method:'POST',keepalive:true,headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({ev:ev,path:location.pathname,label:l||null,ref:document.referrer?new URL(document.referrer).hostname.replace(/^www\./,''):null,mobile:/Mobi|Android|iPhone/i.test(navigator.userAgent)})}).catch(function(){});}catch(e){}};h('view');document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a');if(a&&/dunnworks\.io/.test(a.href))h('dunnworks',(a.textContent||'').trim());},true);})();</script>`,
+  };
+}
+
+export function mockupPage(p, opts) {
+  if (BESPOKE[p.slug]) return BESPOKE[p.slug](p, { ...opts, chrome: dwChrome(p, opts), esc, DW });
+  const { SITE, iconSvg } = opts;
+  const C = dwChrome(p, opts);
   const [kind, T] = themeFor(p.category);
   const name = p.name;
   const addr = [p.address_clean || p.address, p.postcode].filter(Boolean).join(', ');
@@ -173,7 +197,7 @@ footer.f{padding:46px 0 120px;font-size:14px;opacity:.75}footer.f .wrap{display:
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head><body>
-<div class="dw"><div class="wrap"><span><b>Website concept by Dunnworks.</b> This is not ${esc(name)}'s official website. It's a free mock-up of what theirs could look like.</span><span style="display:flex;gap:14px;align-items:center"><a class="back" href="${SITE}/p/${esc(p.slug)}/">← Back to woolmer</a><a class="go" href="${DW}&utm_content=${encodeURIComponent(p.slug)}">Get this built</a></span></div></div>
+${C.bar}
 
 <header class="top"><div class="wrap">
   <a class="brand" href="#top"><span class="mark">${esc(initials)}</span>${esc(name)}</a>
@@ -219,7 +243,6 @@ ${isFood ? `<section class="s alt" id="menu"><div class="wrap"><p class="eyebrow
 
 <footer class="f"><div class="wrap"><span>© ${new Date().getFullYear()} ${esc(name)}</span><span>Concept website by <a href="${DW}">Dunnworks</a> · Not the official site of ${esc(name)}</span></div></footer>
 
-<div class="float" id="fl"><button type="button" aria-label="Close" onclick="this.parentNode.remove()">×</button><b>Like it? It could be yours.</b>Is this your business? Dunnworks will build you a real site like this from £750, with no monthly fees. Free changes until you love it.<br><a href="${DW}&utm_content=${encodeURIComponent(p.slug)}">Talk to Dunnworks</a></div>
-<script>(function(){var U=${JSON.stringify(SB_URL_M || '')},K=${JSON.stringify(SB_KEY_M || '')};try{if(localStorage.getItem('wb_me')==='1')return;}catch(e){}if(!U||/^(localhost|127\.)/.test(location.hostname))return;var h=function(ev,l){try{fetch(U+'/rest/v1/wb_hits',{method:'POST',keepalive:true,headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({ev:ev,path:location.pathname,label:l||null,ref:document.referrer?new URL(document.referrer).hostname.replace(/^www\./,''):null,mobile:/Mobi|Android|iPhone/i.test(navigator.userAgent)})}).catch(function(){});}catch(e){}};h('view');document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a');if(a&&/dunnworks\.io/.test(a.href))h('dunnworks',(a.textContent||'').trim());},true);})();</script>
+${C.float}${C.script}
 </body></html>`;
 }
