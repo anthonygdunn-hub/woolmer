@@ -621,3 +621,4 @@ aside .su-mini{margin-top:0}
 .rate input:focus-visible + span{outline:3px solid var(--fountain);outline-offset:2px}
 
 .panel.accuracy{border:1px solid #F3C9A6;background:#FFF6EE}
+.cat-intro{max-width:760px;color:var(--muted,#555);font-size:16px;line-height:1.6;margin:0 0 22px}

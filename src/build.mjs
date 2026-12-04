@@ -105,6 +105,23 @@ const CATS = [
   { name: 'Community', blurb: 'Village halls, churches, the library, post offices and the tip', icon: 'home' },
   { name: 'Parks & outdoors', blurb: 'Parks, play areas, woods and nature reserves', icon: 'tree' },
 ].map(c => ({ ...c, slug: slugify(c.name) }));
+// Unique, factual summary for a category page, built from the listings themselves.
+function catIntro(c, list) {
+  if (!list.length) return '';
+  const n = list.length, lc = c.name.toLowerCase();
+  const byArea = {}; list.forEach(p => { if (p.area && AREAS.includes(p.area)) byArea[p.area] = (byArea[p.area] || 0) + 1; });
+  const top = Object.entries(byArea).sort((a, b) => b[1] - a[1]);
+  const areaTxt = top.length > 1 ? `Most are in ${top[0][0]} (${top[0][1]}), followed by ${top.slice(1, 3).map(([a, k]) => `${a} (${k})`).join(' and ')}.` : top.length ? `All of them are in ${top[0][0]}.` : '';
+  const rated = list.filter(p => p.hygiene_rating != null && /^[0-5]$/.test(String(p.hygiene_rating)));
+  const fives = rated.filter(p => String(p.hygiene_rating) === '5').length;
+  const fsaTxt = rated.length >= 3 ? `Of these, ${rated.length} have a food hygiene rating from East Hampshire District Council, and ${fives} of those scored the top rating of 5.` : '';
+  const withH = list.filter(p => p.hours && typeof p.hours === 'object');
+  const sun = withH.filter(p => p.hours.sun && !/closed/i.test(p.hours.sun)).length;
+  const hTxt = withH.length >= 3 ? `We have opening hours for ${withH.length}${sun ? `, and ${sun} open on Sundays` : ''}.` : '';
+  const web = list.filter(p => p.website).length;
+  const webTxt = n >= 4 ? `${web} of the ${n} have their own website or booking page linked.` : '';
+  return `<p class="cat-intro">There ${n === 1 ? 'is' : 'are'} ${n} ${lc} listed in Whitehill, Bordon and the nearby villages. ${[areaTxt, fsaTxt, hTxt, webTxt].filter(Boolean).join(' ')} Details come from official records and the businesses themselves, and anyone can report a change from the listing page.</p>`;
+}
 const catBySlug = Object.fromEntries(CATS.map(c => [c.name, c]));
 const AREAS = ['Bordon', 'Whitehill', 'Lindford', 'Headley', 'Headley Down', 'Kingsley', 'Oakhanger', 'Standford', 'Frith End', 'Blackmoor', 'Passfield', 'Conford'];
 
@@ -384,6 +401,7 @@ ${signupBlock}`,
       scripts: pins.length ? '<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>' : '',
       body: `<section class="ph dk"><div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / ${esc(c.name)}</nav><h1>${esc(c.name)} in Whitehill &amp; Bordon</h1><p>${esc(c.blurb)}.${list.length ? ` ${list.length} place${list.length > 1 ? 's' : ''}.` : ''}</p></div></section>
 <section class="sec" style="padding-top:28px"><div class="wrap">
+  ${catIntro(c, list)}
   ${c.name === 'Takeaways' ? (() => { const used = TAKEAWAY_TYPES.map(t => [t, list.filter(p => placeTypes(p).includes(t[0])).length]).filter(x => x[1]); return `<div class="ty-row" role="group" aria-label="Type of food">${used.map(([t, n]) => `<button class="ty" type="button" data-type="${t[0]}" aria-pressed="false"><span class="ty-i" aria-hidden="true">${t[2]}</span><span class="ty-l">${esc(t[1])}</span><span class="ty-n">${n}</span></button>`).join('')}</div>
   <div class="chips ty-tog" role="group" aria-label="Only show"><button class="chip chip-l" type="button" data-only="open" aria-pressed="false">Open now</button><button class="chip chip-l" type="button" data-only="fsa" aria-pressed="false">Hygiene 4 or 5</button><button class="chip chip-l" type="button" data-only="v" aria-pressed="false">Owner-verified</button><span class="ty-count" id="ty-count" aria-live="polite"></span></div>`; })() : ''}
   <div class="chips" role="group" aria-label="Filter by area" style="margin:0 0 20px"><button class="chip chip-l" type="button" data-area="" aria-pressed="true">Everywhere</button>${areas.map(a => `<button class="chip chip-l" type="button" data-area="${esc(a)}" aria-pressed="false">${esc(a)}</button>`).join('')}</div>
