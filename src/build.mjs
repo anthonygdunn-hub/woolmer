@@ -30,7 +30,7 @@ async function sb(pathq) {
 }
 async function load() {
   if (FIXTURE) return JSON.parse(fs.readFileSync(path.join(ROOT, 'data/fixture.json'), 'utf8'));
-  const cols = 'id,slug,name,category,address,postcode,area,hygiene_rating,rated_on,lat,lng,fhrs_id,claimed,featured_until,phone,website,email,description,hours,menu,menu_url,photos,tags';
+  const cols = 'id,slug,name,category,address,postcode,area,hygiene_rating,rated_on,lat,lng,fhrs_id,claimed,featured_until,phone,website,email,description,hours,menu,menu_url,photos,tags,brand';
   const since = new Date(Date.now() - 36e5 * 24 * 30).toISOString(); // keep 30 days of past events so their pages don't 404
   const [places, stats, settings, events, sport] = await Promise.all([
     sb(`wb_places?select=${cols}&listable=eq.true&order=name`),

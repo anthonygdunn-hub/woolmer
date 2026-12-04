@@ -85,7 +85,7 @@ function highlights(p, kind) {
 function ctaFor(p, kind) {
   const tel = p.phone ? `tel:${p.phone.replace(/\s+/g, '')}` : '#contact';
   if (p.menu_url && kind === 'food') return ['Order online', p.menu_url];
-  if (kind === 'beauty' || kind === 'health' || kind === 'kids') return ['Book now', tel];
+  if (kind === 'beauty' || kind === 'health' || kind === 'kids') return ['Book now', p.menu_url || tel];
   if (kind === 'trade') return ['Get a quote', tel];
   if (kind === 'pub') return ['Book a table', tel];
   return [p.phone ? 'Call us' : 'Find us', p.phone ? tel : '#contact'];
@@ -125,10 +125,13 @@ export function mockupPage(p, opts) {
   if (BESPOKE[p.slug]) return BESPOKE[p.slug](p, { ...opts, chrome: dwChrome(p, opts), esc, DW });
   const { SITE, iconSvg } = opts;
   const C = dwChrome(p, opts);
-  const [kind, T] = themeFor(p.category);
+  const [kind, T0] = themeFor(p.category);
+  // Brand captured from the business's own website overrides the category look
+  const B = p.brand && typeof p.brand === 'object' ? p.brand : {};
+  const T = { ...T0, accent: B.primary || T0.accent, accent2: B.accent || T0.accent2, ink: B.ink || T0.ink, bg: B.bg || T0.bg, soft: B.soft || T0.soft, display: B.display || T0.display, body: B.body || T0.body };
   const name = p.name;
   const addr = [p.address_clean || p.address, p.postcode].filter(Boolean).join(', ');
-  const photo = Array.isArray(p.photos) && p.photos[0] ? p.photos[0] : null;
+  const photo = B.hero ? { src: B.hero, alt: name } : Array.isArray(p.photos) && p.photos[0] ? p.photos[0] : null;
   const [ctaText, ctaHref] = ctaFor(p, kind);
   const hl = highlights(p, kind);
   const hyg = /^[45]$/.test(p.hygiene_rating || '') ? `<span class="pill">★ ${esc(p.hygiene_rating)}-star food hygiene</span>` : '';
@@ -200,7 +203,7 @@ footer.f{padding:46px 0 120px;font-size:14px;opacity:.75}footer.f .wrap{display:
 ${C.bar}
 
 <header class="top"><div class="wrap">
-  <a class="brand" href="#top"><span class="mark">${esc(initials)}</span>${esc(name)}</a>
+  <a class="brand" href="#top">${B.logo ? `<img src="${esc(B.logo)}" alt="${esc(name)} logo" style="height:44px;width:auto;max-width:180px;object-fit:contain">${B.logo_has_name ? '' : esc(name)}` : `<span class="mark">${esc(initials)}</span>${esc(name)}`}</a>
   <nav class="links"><a href="#about">About</a>${isFood ? '<a href="#menu">Menu</a>' : services.length ? '<a href="#services">Services</a>' : ''}<a href="#hours">Opening hours</a><a href="#contact">Find us</a></nav>
   <a class="btn" href="${esc(ctaHref)}">${esc(ctaText)}</a>
 </div></header>
