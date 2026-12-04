@@ -155,7 +155,7 @@ section.s{padding:64px 0}.band div{padding:28px}header.top{top:0}
 .bk-btn{display:inline-flex;align-items:center;gap:8px;border:0;background:var(--ink);color:#fff;border-radius:999px;padding:9px 16px;font:600 14px Inter,sans-serif;cursor:pointer}
 .bk-btn svg{width:18px;height:18px}.bk-btn span{background:var(--a2);color:var(--ink);border-radius:999px;min-width:22px;height:22px;display:inline-grid;place-items:center;font-size:12px;font-weight:800}
 .bk-btn.bump{animation:bump .35s}@keyframes bump{50%{transform:scale(1.08)}}
-.drawer{position:fixed;inset:0;z-index:80;display:none}.drawer.on{display:block}
+.drawer{position:fixed;inset:0;z-index:200;display:none}body.ordering .float,body.ordering .mobile-call{display:none}.drawer.on{display:block}
 .drawer .scrim{position:absolute;inset:0;background:rgba(15,17,35,.5)}
 .drawer .panel{position:absolute;right:0;top:0;bottom:0;width:min(440px,100%);background:var(--paper);display:flex;flex-direction:column;box-shadow:-20px 0 50px -20px rgba(0,0,0,.5);animation:slide .25s ease-out}
 @keyframes slide{from{transform:translateX(40px);opacity:.4}}
@@ -316,8 +316,8 @@ ${C.float}
     if(l)l.q++;else B.push({k:k,n:b.dataset.n,s:b.dataset.s,p:+b.dataset.p,q:1});
     b.classList.add('done');var t=b.textContent;b.textContent='✓ Added';setTimeout(function(){b.classList.remove('done');b.textContent=t},900);
     toast(b.dataset.n+' ('+b.dataset.s.toLowerCase()+') added');sync();});});
-  function open(){step='basket';render();$('drawer').classList.add('on');document.body.style.overflow='hidden'}
-  function close(){$('drawer').classList.remove('on');document.body.style.overflow=''}
+  function open(){step='basket';render();$('drawer').classList.add('on');document.body.style.overflow='hidden';document.body.classList.add('ordering')}
+  function close(){$('drawer').classList.remove('on');document.body.style.overflow='';document.body.classList.remove('ordering')}
   $('bkOpen').onclick=open;document.querySelectorAll('[data-close]').forEach(function(e){e.onclick=close});
   document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
   function slots(){var o=['As soon as possible'];for(var h=12;h<=20;h++){o.push(h+':00');o.push(h+':30')}return o.map(function(x){return '<option>'+x+'</option>'}).join('')}
