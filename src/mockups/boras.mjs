@@ -288,7 +288,7 @@ ${C.float}
       foot.innerHTML='';$('back').onclick=function(){step='basket';render()};
       body.querySelectorAll('[data-pay]').forEach(function(b){b.onclick=function(){b.textContent='Processing…';setTimeout(function(){step='done';render()},900)}});
     } else {
-      var no='IS-'+String(Math.floor(1000+Math.random()*9000));
+      var no='BF-'+String(Math.floor(1000+Math.random()*9000));
       $('dTitle').textContent='Order placed (demo)';
       var lines=B.map(function(l){return l.q+' x '+l.n+' ('+l.s+')'+'\\n    '+money(l.p*l.q)}).join('\\n');
       body.innerHTML='<div class="tick">✓</div><h3 style="text-align:center;font-size:24px">Thank you!</h3><p style="text-align:center;opacity:.75;margin:6px 0 18px">In the real version you&#39;d get a confirmation text and email, and Bora&#39;s would get the ticket below straight away, by email and on their phone or kitchen printer.</p>'+
