@@ -619,3 +619,5 @@ aside .su-mini{margin-top:0}
 .rate input:checked + span{background:var(--navy2);border-color:var(--navy2);color:#fff}
 .rate input:checked + span i{color:#FFC48F}
 .rate input:focus-visible + span{outline:3px solid var(--fountain);outline-offset:2px}
+
+.panel.accuracy{border:1px solid #F3C9A6;background:#FFF6EE}
