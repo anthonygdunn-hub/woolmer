@@ -100,8 +100,10 @@ const CATS = [
   { name: 'Motoring', blurb: 'Garages, MOTs, petrol stations and bikes', icon: 'car' },
   { name: 'Sport & fitness', blurb: 'Gyms, the leisure centre and golf', icon: 'run' },
   { name: 'Trades & home services', blurb: 'Plumbers, electricians, builders, cleaners, removals, gardeners and handymen', icon: 'hammer', open: true },
+  { name: 'Schools', blurb: 'Primary, secondary and special schools', icon: 'school' },
   { name: 'Kids & family', blurb: 'Parties and entertainers, cakes, tutors, classes, clubs and nurseries', icon: 'balloon', open: true },
   { name: 'Law firms', blurb: 'Solicitors for family law, wills, property, employment and business', icon: 'scales', open: true },
+  { name: 'Accountants', blurb: 'Accountants, bookkeepers and tax advisers', icon: 'calc', open: true },
   { name: 'Estate agents', blurb: 'Selling, letting and valuing homes', icon: 'key', open: true },
   { name: 'Banks & advice', blurb: 'The banking hub, Citizens Advice and the Jobcentre', icon: 'info' },
   { name: 'Travel & transport', blurb: 'Coach, minibus and chauffeur hire, and taxis', icon: 'bus', open: true },
@@ -155,6 +157,8 @@ const ICONS = {
   bus: '<path d="M4 4h12v10H4zM4 9h12M6.5 16.5h.01M13.5 16.5h.01M5 14v2.5M15 14v2.5"/>',
   dove: '<path d="M10 17c-3-1.5-5-4-5-7a5 5 0 0 1 5-5 5 5 0 0 1 5 5c0 3-2 5.5-5 7zM10 5v12"/>',
   building: '<path d="M4 17V3h8v14M12 8h4v9M2 17h16M7 6h2M7 9h2M7 12h2"/>',
+  calc: '<path d="M5 3h10v14H5zM7 6h6M7 10h.01M10 10h.01M13 10h.01M7 13h.01M10 13h.01M13 13h.01"/>',
+  school: '<path d="M2 8l8-4 8 4-8 4zM5 9.5V14c0 1 2.2 2.5 5 2.5s5-1.5 5-2.5V9.5M18 8v5"/>',
   pin: '<path d="M10 17s5-5 5-9a5 5 0 0 0-10 0c0 4 5 9 5 9z"/><circle cx="10" cy="8" r="1.8"/>',
 };
 const icon = (k, c = '#55C2C3', s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="${c}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONS[k] || ICONS.pin}</svg>`;

@@ -35,7 +35,7 @@ function themeFor(cat) {
   if (cat === 'Cafés & restaurants' || cat === 'Local producers') return ['cafe', THEMES.cafe];
   if (cat === 'Pubs & bars' || cat === 'Places to stay') return ['pub', THEMES.pub];
   if (cat === 'Hair & barbers' || cat === 'Health & beauty') return ['beauty', THEMES.beauty];
-  if (cat === 'Trades & home services' || cat === 'Motoring' || cat === 'Services' || ['Law firms','Estate agents','Banks & advice','Travel & transport','Funeral directors','Business space'].includes(cat)) return ['trade', THEMES.trade];
+  if (cat === 'Trades & home services' || cat === 'Motoring' || cat === 'Services' || ['Law firms','Accountants','Estate agents','Banks & advice','Travel & transport','Funeral directors','Business space'].includes(cat)) return ['trade', THEMES.trade];
   if (cat === 'Doctors, dentists & vets' || cat === 'Sport & fitness') return ['health', THEMES.health];
   if (cat === 'Kids & family') return ['kids', THEMES.kids];
   return ['shop', THEMES.shop];
