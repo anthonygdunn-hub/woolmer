@@ -101,7 +101,12 @@ const CATS = [
   { name: 'Sport & fitness', blurb: 'Gyms, the leisure centre and golf', icon: 'run' },
   { name: 'Trades & home services', blurb: 'Plumbers, electricians, builders, cleaners, removals, gardeners and handymen', icon: 'hammer', open: true },
   { name: 'Kids & family', blurb: 'Parties and entertainers, cakes, tutors, classes, clubs and nurseries', icon: 'balloon', open: true },
-  { name: 'Services', blurb: 'Solicitors, estate agents, accountants and advice', icon: 'tool' },
+  { name: 'Law firms', blurb: 'Solicitors for family law, wills, property, employment and business', icon: 'scales', open: true },
+  { name: 'Estate agents', blurb: 'Selling, letting and valuing homes', icon: 'key', open: true },
+  { name: 'Banks & advice', blurb: 'The banking hub, Citizens Advice and the Jobcentre', icon: 'info' },
+  { name: 'Travel & transport', blurb: 'Coach, minibus and chauffeur hire, and taxis', icon: 'bus', open: true },
+  { name: 'Funeral directors', blurb: 'Local funeral services', icon: 'dove' },
+  { name: 'Business space', blurb: 'Offices, workshops and units to rent', icon: 'building' },
   { name: 'Community', blurb: 'Village halls, churches, the library, post offices and the tip', icon: 'home' },
   { name: 'Parks & outdoors', blurb: 'Parks, play areas, woods and nature reserves', icon: 'tree' },
 ].map(c => ({ ...c, slug: slugify(c.name) }));
@@ -144,6 +149,12 @@ const ICONS = {
   run: '<path d="M4 8v4M16 8v4M6 6v8M14 6v8M6 10h8"/>',
   tool: '<path d="M12.5 3.5a3.5 3.5 0 0 0-3.3 4.6L3.5 13.8 6.2 16.5l5.7-5.7a3.5 3.5 0 0 0 4.6-3.3l-2 2-2.2-.5-.5-2.2z"/>',
   home: '<path d="M3 9l7-5 7 5M5 8v8h10V8M8.5 16v-4h3v4"/>',
+  scales: '<path d="M10 3v14M6 17h8M4 6h12M4 6l-2 5a2.5 2.5 0 0 0 4 0zM16 6l-2 5a2.5 2.5 0 0 0 4 0z"/>',
+  key: '<circle cx="7" cy="12" r="3.5"/><path d="M9.5 9.5L16 3M13.5 5.5l2 2M12 7l1.5 1.5"/>',
+  info: '<circle cx="10" cy="10" r="7"/><path d="M10 9v5M10 6.5h.01"/>',
+  bus: '<path d="M4 4h12v10H4zM4 9h12M6.5 16.5h.01M13.5 16.5h.01M5 14v2.5M15 14v2.5"/>',
+  dove: '<path d="M10 17c-3-1.5-5-4-5-7a5 5 0 0 1 5-5 5 5 0 0 1 5 5c0 3-2 5.5-5 7zM10 5v12"/>',
+  building: '<path d="M4 17V3h8v14M12 8h4v9M2 17h16M7 6h2M7 9h2M7 12h2"/>',
   pin: '<path d="M10 17s5-5 5-9a5 5 0 0 0-10 0c0 4 5 9 5 9z"/><circle cx="10" cy="8" r="1.8"/>',
 };
 const icon = (k, c = '#55C2C3', s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="${c}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONS[k] || ICONS.pin}</svg>`;
@@ -568,8 +579,9 @@ ${groups.map(([c, l]) => `<section class="sec" style="padding-bottom:0"><div cla
   }
 
   // old category URLs
-  for (const [from, to] of [['health-and-care', 'doctors-dentists-and-vets']]) {
-    files[`${from}/index.html`] = `<!doctype html><meta charset="utf-8"><title>Moved</title><link rel="canonical" href="https://woolmer.info/${to}/"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=/${to}/"><a href="/${to}/">This page has moved</a>`;
+  for (const [from, to] of [['health-and-care', 'doctors-dentists-and-vets'], ['services', '']]) {
+    const u = to ? `/${to}/` : '/';
+    files[`${from}/index.html`] = `<!doctype html><meta charset="utf-8"><title>Moved</title><link rel="canonical" href="https://woolmer.info${u}"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=${u}"><a href="${u}">This page has moved</a>`;
   }
 
   // Google Search Console verification (keep)
