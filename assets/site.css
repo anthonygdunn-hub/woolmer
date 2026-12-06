@@ -238,10 +238,12 @@ button.chip{font:inherit;font-size:13px;cursor:pointer}
 .cat:hover::before{opacity:1}
 .cat:active{transform:translateY(-2px) scale(.98)}
 .cat .ico{transition:transform .35s cubic-bezier(.3,1.6,.5,1),background-color .3s}
-.cat:hover .ico{transform:rotate(-8deg) scale(1.12);background:var(--fountain)}
+.cat .ico{background:var(--orange-l)}
+.cat .ico svg{color:var(--navy2);stroke:var(--navy2)}
+.cat:hover .ico{transform:rotate(-8deg) scale(1.12);background:var(--navy2)}
 .cat:hover .ico svg{animation:wiggle .6s ease}
 .cat .ico svg{transition:color .3s}
-.cat:hover .ico svg{color:var(--navy);stroke:var(--navy)}
+.cat:hover .ico svg{color:var(--orange-l);stroke:var(--orange-l)}
 @keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg)}50%{transform:rotate(10deg)}75%{transform:rotate(-5deg)}}
 .cat b{transition:color .2s}
 
