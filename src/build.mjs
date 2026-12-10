@@ -871,7 +871,17 @@ ${groups.map(([c, l]) => `<section class="sec" style="padding-bottom:0"><div cla
 
   // old café URL from before accents were handled
   files['caf-s-and-restaurants/index.html'] = `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><title>Cafés & restaurants — woolmer</title><meta name="robots" content="noindex"><link rel="canonical" href="${SITE}/cafes-and-restaurants/"><meta http-equiv="refresh" content="0;url=/cafes-and-restaurants/"></head><body><p><a href="/cafes-and-restaurants/">Cafés & restaurants</a></p></body></html>\n`;
-  files['sitemap.xml'] = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${sitemap.map(u => `<url><loc>${SITE}${u}</loc></url>`).join('')}</urlset>\n`;
+  // Split sitemaps with lastmod, plus an index: Google kept reporting "Couldn't fetch" for the single file.
+  const today = new Date().toISOString().slice(0, 10);
+  const xmlEsc = u => u.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const urlset = list => `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...new Set(list)].map(u => `<url><loc>${xmlEsc(SITE + u)}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`;
+  const smPlaces = sitemap.filter(u => u.startsWith('/p/'));
+  const smEvents = sitemap.filter(u => u.startsWith('/whats-on/') && u !== '/whats-on/');
+  const smPages = sitemap.filter(u => !smPlaces.includes(u) && !smEvents.includes(u));
+  files['sitemap-pages.xml'] = urlset(smPages);
+  files['sitemap-places.xml'] = urlset(smPlaces);
+  files['sitemap-events.xml'] = urlset(smEvents);
+  files['sitemap.xml'] = `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['pages', 'places', 'events'].map(n => `<sitemap><loc>${SITE}/sitemap-${n}.xml</loc><lastmod>${today}</lastmod></sitemap>`).join('\n')}\n</sitemapindex>\n`;
   files['robots.txt'] = `User-agent: *\nAllow: /\nDisallow: /account/\nDisallow: /claim/\nDisallow: /admin/\nDisallow: /mockup/\nDisallow: /*.ics$\nSitemap: ${SITE}/sitemap.xml\n`;
   files['CNAME'] = 'woolmer.info\n';
   files['.nojekyll'] = '';
