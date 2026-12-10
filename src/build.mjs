@@ -30,7 +30,7 @@ async function sb(pathq) {
 }
 async function load() {
   if (FIXTURE) return JSON.parse(fs.readFileSync(path.join(ROOT, 'data/fixture.json'), 'utf8'));
-  const cols = 'id,slug,name,category,address,postcode,area,hygiene_rating,rated_on,lat,lng,fhrs_id,claimed,featured_until,phone,website,email,description,hours,menu,menu_url,photos,tags,brand';
+  const cols = 'id,slug,name,category,address,postcode,area,hygiene_rating,rated_on,lat,lng,fhrs_id,claimed,featured_until,phone,website,email,description,hours,hours_special,menu,menu_url,photos,tags,brand';
   const since = new Date(Date.now() - 36e5 * 24 * 30).toISOString(); // keep 30 days of past events so their pages don't 404
   const [places, stats, settings, events, sport] = await Promise.all([
     sb(`wb_places?select=${cols}&listable=eq.true&order=name`),
@@ -83,6 +83,16 @@ function evCard(e, bySlug) {
   <div class="ev-body"><p class="ev-when"><span class="ev-flag" hidden></span>${evRunning(e) ? 'On until ' + fmt(evEnd(e), { weekday: 'short', day: 'numeric', month: 'short' }) : evTime(e)}${e.kind ? ` · ${esc(e.kind)}` : ''}</p><h3><a href="${evPath(e)}">${esc(e.title)}</a></h3>${evTagsHtml(e)}${venue ? `<p class="ev-venue">${venue}</p>` : ''}${e.details ? `<p class="ev-det">${esc(e.details)}</p>` : ''}${e.price ? `<p class="ev-price">${esc(e.price)}</p>` : ''}</div>
   <button class="ev-save" type="button" data-save-ev="${esc(e.id)}" aria-pressed="false" aria-label="Save ${esc(e.title)}">♡</button>
 </article>`;
+}
+
+
+// Dated one-off hours (Christmas, New Year). Only dates from today onwards are shown, so they expire by themselves.
+function specialHours(p) {
+  const today = new Date().toISOString().slice(0, 10);
+  const rows = (Array.isArray(p.hours_special) ? p.hours_special : []).filter(r => r && r.date && r.date >= today).sort((a, b) => a.date.localeCompare(b.date));
+  if (!rows.length) return '';
+  const fmtD = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Europe/London' });
+  return `<div class="panel"><h2 style="font-size:22px">Christmas and New Year opening</h2><table class="hours"><tbody>${rows.map(r => `<tr><td>${esc(r.label || '')} <span style="opacity:.7">(${fmtD(r.date)})</span></td><td>${esc(r.hours || '')}${r.note ? `<br><small>${esc(r.note)}</small>` : ''}</td></tr>`).join('')}</tbody></table><p style="font-size:14px;opacity:.75;margin-top:8px">Taken from ${esc(p.name)}'s own website. Worth checking with them before you go.</p></div>`;
 }
 
 const CATS = [
@@ -568,7 +578,7 @@ ${groups.map(([c, l]) => `<section class="sec" style="padding-bottom:0"><div cla
   </div>
   <aside class="place-side">
     <div class="panel pmore" id="pmore" hidden></div>
-    ${hours ? `<div class="panel"><h2 style="font-size:22px">Opening hours</h2><table class="hours"><tbody>${DAYS.map(([k, d]) => `<tr data-day="${k}"><td>${d}</td><td>${esc(hours[k] || 'Closed')}</td></tr>`).join('')}</tbody></table></div>` : ''}
+    ${specialHours(p)}${hours ? `<div class="panel"><h2 style="font-size:22px">Opening hours</h2><table class="hours"><tbody>${DAYS.map(([k, d]) => `<tr data-day="${k}"><td>${d}</td><td>${esc(hours[k] || 'Closed')}</td></tr>`).join('')}</tbody></table></div>` : ''}
     <div class="panel"><div class="facts">
       ${addr ? `<div><strong>Address</strong><br>${esc(addr)}</div>` : ''}
       ${p.phone ? `<div><strong>Phone</strong><br><a href="tel:${esc(p.phone.replace(/\s+/g, ''))}">${esc(p.phone)}</a></div>` : ''}
