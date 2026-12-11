@@ -32,14 +32,15 @@ async function load() {
   if (FIXTURE) return JSON.parse(fs.readFileSync(path.join(ROOT, 'data/fixture.json'), 'utf8'));
   const cols = 'id,slug,name,category,address,postcode,area,hygiene_rating,rated_on,lat,lng,fhrs_id,claimed,featured_until,phone,website,email,description,hours,hours_special,menu,menu_url,photos,tags,brand';
   const since = new Date(Date.now() - 36e5 * 24 * 30).toISOString(); // keep 30 days of past events so their pages don't 404
-  const [places, stats, settings, events, sport] = await Promise.all([
+  const [places, stats, settings, events, sport, newsletter] = await Promise.all([
     sb(`wb_places?select=${cols}&listable=eq.true&order=name`),
     sb('wb_place_stats?select=id,reviews,rating'),
     sb('wb_settings?select=key,value'),
     sb(`wb_events?select=id,title,place_id,venue,starts_at,ends_at,details,price,url,kind,lat,lng,town,tags&published=eq.true&starts_at=gte.${since}&order=starts_at&limit=1000`).catch(() => []),
     sb('wb_sport_clubs?select=*&published=eq.true&order=sort').catch(() => []),
+    sb('rpc/wb_newsletter_latest').catch(() => []),
   ]);
-  return { places, stats, settings: Object.fromEntries(settings.map(s => [s.key, s.value])), events, sport };
+  return { places, stats, settings: Object.fromEntries(settings.map(s => [s.key, s.value])), events, sport, newsletter: (newsletter || [])[0] || null };
 }
 
 // ------------------------------------------------------------------ helpers
@@ -282,7 +283,7 @@ ${p.startsWith('/p/') || p.startsWith('/admin') || p.startsWith('/account') ? ''
       <p style="margin:12px 0 0">An independent guide to Whitehill &amp; Bordon, built by people who live here. Named after the <a href="/#why-woolmer">Royal Forest of Woolmer</a>.</p>
     </div>
     <div class="cols">
-      <div><strong>Explore</strong>${CATS.slice(0, 5).map(c => `<a href="/${c.slug}/">${esc(c.name)}</a>`).join('')}<a href="/whats-on/">What's on</a><a href="/this-weekend/">This weekend</a><a href="/kids/">Things to do with kids</a><a href="/christmas/">Christmas events</a><a href="/free-things-to-do/">Free things to do</a><a href="/sport/">Local sport</a><a href="/local/">Bins, tip &amp; local info</a><a href="/search/">Search</a></div>
+      <div><strong>Explore</strong>${CATS.slice(0, 5).map(c => `<a href="/${c.slug}/">${esc(c.name)}</a>`).join('')}<a href="/whats-on/">What's on</a><a href="/this-weekend/">This weekend</a><a href="/kids/">Things to do with kids</a><a href="/christmas/">Christmas events</a><a href="/free-things-to-do/">Free things to do</a><a href="/sport/">Local sport</a><a href="/newsletter/">The woolmer newsletter</a><a href="/local/">Bins, tip &amp; local info</a><a href="/search/">Search</a></div>
       <div><strong>Businesses</strong><a href="/business/">Claim your listing</a><a href="/add/">Add your business</a><a href="/account/">Owner sign in</a></div>
       <div><strong>Follow</strong><a href="https://www.facebook.com/woolmer.info" rel="me noopener" target="_blank">Facebook</a><a href="https://www.instagram.com/woolmer.info" rel="me noopener" target="_blank">Instagram</a><a href="https://www.tiktok.com/@woolmer.info" rel="me noopener" target="_blank">TikTok</a></div>
       <div><strong>woolmer</strong><a href="/guidelines/">Review guidelines</a><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a><a href="mailto:info@woolmer.info">info@woolmer.info</a></div>
@@ -406,6 +407,7 @@ function build(data) {
   <div class="sec-head"><div><p class="eyebrow" style="color:var(--teal-d)">Coming up</p><h2>What's on</h2></div><a href="/whats-on/">All events</a></div>
   <div class="evs" id="wo-list" data-limit="6">${upcoming.slice(0, 6).map(e => evCard(e, byId)).join('')}</div>
 </div></section>
+<section class="sec" style="padding-top:0"><div class="wrap">${suMini('home')}</div></section>
 <section class="sec"><div class="wrap">
   <div class="sec-head"><div><p class="eyebrow" style="color:var(--teal-d)">${featured.length ? 'Featured' : '<span data-night>Tonight, sorted</span>'}</p><h2>${featured.length ? 'Featured local businesses' : 'Takeaways'}</h2></div><a href="/takeaways/">All takeaways</a></div>
   <div class="grid" data-split="${featured.length ? 'today' : 'tonight'}" data-limit="8">${showcase.map((p, i) => card(p, stats[p.id]).replace('<a class="card"', i >= 8 ? '<a hidden class="card"' : '<a class="card"')).join('')}</div>
@@ -826,6 +828,43 @@ ${groups.map(([c, l]) => `<section class="sec" style="padding-bottom:0"><div cla
     body: `<section class="ph dk"><div class="wrap"><h1 data-acct-h>Your profile</h1><p data-acct-p>Sign in with a link sent to your email. No passwords.</p></div></section>
 <section class="sec" style="padding-top:28px"><div class="wrap narrow"><div class="panel" id="app" data-view="account"><p class="muted">Loading…</p></div></div></section>`,
   });
+
+  // newsletter
+  sitemap.push('/newsletter/');
+  const nl = data.newsletter;
+  files['newsletter/index.html'] = page({
+    title: 'The woolmer newsletter: what\'s on in Whitehill & Bordon, by email',
+    desc: 'A free monthly email with every local event for the month ahead in Whitehill, Bordon, Lindford and Headley, plus new places, a local spotlight and news. Optional weekly round-up too.',
+    path: '/newsletter/',
+    body: `<section class="ph dk"><div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / Newsletter</nav><h1>The woolmer newsletter</h1><p>Everything on in Whitehill &amp; Bordon, in your inbox. Free, local and one click to unsubscribe.</p></div></section>
+<section class="sec" style="padding-top:28px"><div class="wrap nl-grid">
+  <div class="panel">
+    <h2>What you get</h2>
+    <h3 class="nl-h">Monthly newsletter</h3>
+    <p class="muted" style="margin-top:0">Out on the last Friday of each month at 10.33am.</p>
+    <ul class="nl-list">
+      <li>Every local event from now to the end of next month, from quizzes and kids' groups to gigs, markets and church services</li>
+      <li>A few picks worth the trip, up to half an hour away</li>
+      <li>The Bordon Soapbox countdown and how to enter</li>
+      <li>Local news worth knowing, like bin day changes</li>
+      <li>A local spotlight on one business or club each month</li>
+      <li>New places added to woolmer</li>
+    </ul>
+    <h3 class="nl-h">Weekly round-up (optional)</h3>
+    <p class="muted" style="margin-top:0">A short email every Thursday at about 5pm with what's on that week, new places and local offers.</p>
+    ${nl ? `<p style="margin-top:18px"><a class="btn btn-ghost" href="/newsletter/latest/">See ${nl.is_test ? 'a preview of the next issue' : 'the latest issue'}</a></p>` : ''}
+  </div>
+  <div>${suMini('newsletter-page')}
+    <p class="meta" style="margin-top:14px">We only use your email to send what you chose. We never share it. <a href="/privacy/">Privacy</a></p>
+  </div>
+</div></section>`,
+  });
+  if (nl && nl.html) {
+    files['newsletter/latest/index.html'] = nl.html
+      .replace(/https:\/\/acdpgarasgfhvupzsbxf\.supabase\.co\/functions\/v1\/wb-monthly\?u=TEST(&amp;|&)?(all=1)?/g, '/newsletter/')
+      .replace('<head>', '<head><meta name="robots" content="noindex"><link rel="canonical" href="' + SITE + '/newsletter/">')
+      .replace(/(<body[^>]*>)/, '$1<div style="background:#0C243C;color:#fff;text-align:center;padding:10px;font:14px Inter,system-ui,sans-serif">' + (nl.is_test ? 'A preview of the next woolmer newsletter.' : 'The latest woolmer newsletter.') + ' <a href="/newsletter/" style="color:#FF862F">Get it by email, free</a></div>');
+  }
 
   // legal pages
   const legal = (slug, title, html) => { files[`${slug}/index.html`] = page({ title: `${title} — woolmer`, desc: `${title} for woolmer.info`, path: `/${slug}/`, body: `<section class="ph dk"><div class="wrap"><h1>${title}</h1></div></section><section class="sec" style="padding-top:28px"><div class="wrap narrow"><div class="panel">${html}</div></div></section>` }); };
