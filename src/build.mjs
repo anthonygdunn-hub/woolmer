@@ -117,7 +117,7 @@ const CATS = [
   { name: 'Estate agents', blurb: 'Selling, letting and valuing homes', icon: 'key', open: true },
   { name: 'Banks & advice', blurb: 'The banking hub, Citizens Advice and the Jobcentre', icon: 'info' },
   { name: 'Travel & transport', blurb: 'Coach, minibus and chauffeur hire, and taxis', icon: 'bus', open: true },
-  { name: 'Pets', blurb: 'Dog groomers, pet shops, dog walkers, trainers and boarding', icon: 'paw', open: true },
+  { name: 'Pets', blurb: 'Dog groomers, walkers, sitters, trainers, daycare, boarding and pet shops', icon: 'paw', open: true },
   { name: 'Care & support', blurb: 'Care homes and care at home', icon: 'heart' },
   { name: 'Funeral directors', blurb: 'Local funeral services', icon: 'dove' },
   { name: 'Business space', blurb: 'Offices, workshops and units to rent', icon: 'building' },
