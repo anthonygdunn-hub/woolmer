@@ -187,8 +187,10 @@
       var email = String(d.get('email') || '').trim();
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { msg.className = 'msg err'; msg.textContent = 'Please enter a valid email address.'; return; }
       if (!d.get('consent')) { msg.className = 'msg err'; msg.textContent = 'Please tick the box so we can email you.'; return; }
-      WB.rest('wb_signups', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: { kind: 'resident', email: email, consent: true, source: (f.dataset.src || '') + ' ' + location.pathname } })
-        .then(function () { f.reset(); msg.className = 'msg ok'; msg.textContent = 'Thanks, you\'re on the list. See you Thursday.'; })
+      var wm = !!d.get('want_monthly'), ww = !!d.get('want_weekly');
+      if (!wm && !ww) { msg.className = 'msg err'; msg.textContent = 'Please choose the monthly newsletter, the weekly round-up or both.'; return; }
+      WB.rest('wb_signups', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: { kind: 'resident', email: email, consent: true, want_monthly: wm, want_weekly: ww, source: (f.dataset.src || '') + ' ' + location.pathname } })
+        .then(function () { f.reset(); msg.className = 'msg ok'; msg.textContent = wm ? 'Thanks, you\'re on the list. The next newsletter comes on the last Friday of the month.' : 'Thanks, you\'re on the list. See you Thursday.'; })
         .catch(function () { msg.className = 'msg err'; msg.textContent = 'Sorry, that didn\'t go through. Please email info@woolmer.info.'; });
     });
   });
@@ -204,7 +206,9 @@
       var email = String(d.get('email') || '').trim();
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { msg.className = 'msg err'; msg.textContent = 'Please enter a valid email address.'; return; }
       if (!d.get('consent')) { msg.className = 'msg err'; msg.textContent = 'Please tick the box so we can email you.'; return; }
-      var body = { kind: kind, email: email, name: (d.get('name') || '').trim() || null, consent: true, source: 'signup ' + location.pathname };
+      var wm = !!d.get('want_monthly'), ww = !!d.get('want_weekly');
+      if (!wm && !ww) { msg.className = 'msg err'; msg.textContent = 'Please choose the monthly newsletter, the weekly round-up or both.'; return; }
+      var body = { kind: kind, email: email, name: (d.get('name') || '').trim() || null, consent: true, want_monthly: wm, want_weekly: ww, source: 'signup ' + location.pathname };
       if (kind === 'business') { body.business_name = (d.get('business_name') || '').trim() || null; body.phone = (d.get('phone') || '').trim() || null; }
       WB.rest('wb_signups', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: body })
         .then(function () { f.reset(); setKind(kind); msg.className = 'msg ok'; msg.textContent = 'Thanks, you\'re on the list.'; })

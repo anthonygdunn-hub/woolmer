@@ -335,20 +335,22 @@ function card(p, stat) {
 const sortPlaces = (a, b) => (isFeatured(b) - isFeatured(a)) || (b.claimed - a.claimed) || a.name.localeCompare(b.name);
 
 const suMini = src => `<form class="su-mini" data-src="${src}" novalidate>
-  <p class="su-mini-h"><strong>What's on in Bordon, every Thursday</strong> One short email with the week's events, new places and local offers. Free, and you can unsubscribe in one click.</p>
+  <p class="su-mini-h"><strong>Get the woolmer newsletter</strong> Every local event for the month ahead, new places and a local spotlight, on the last Friday of each month. Free, and you can unsubscribe in one click.</p>
   <div class="su-mini-row"><label class="sr" for="su-mini-email">Email address</label><input id="su-mini-email" name="email" type="email" autocomplete="email" required maxlength="200" placeholder="Your email address"><button class="btn btn-navy" type="submit">Sign me up</button></div>
+  <div class="su-lists"><label class="check"><input type="checkbox" name="want_monthly" checked><span>Monthly newsletter</span></label><label class="check"><input type="checkbox" name="want_weekly"><span>Weekly round-up on Thursdays too</span></label></div>
   <label class="check"><input type="checkbox" name="consent" required><span>I'm happy for woolmer to email me. <a href="/privacy/">Privacy</a></span></label>
   <label class="hp" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label>
   <p class="msg" role="status" aria-live="polite"></p>
 </form>`;
 
 const signupBlock = `<section class="sec" id="signup"><div class="wrap"><div class="panel" style="display:flex;flex-wrap:wrap;gap:36px">
-  <div style="flex:1 1 280px;min-width:0"><h2>This week in Bordon, by email</h2><p class="muted">One short email every Thursday: what's on this week, new places and local offers. Unsubscribe in one click. Run a local business? Tell us and we'll help you get your listing looking its best.</p></div>
+  <div style="flex:1 1 280px;min-width:0"><h2>The woolmer newsletter</h2><p class="muted">On the last Friday of each month: every local event for the month ahead, new places, a local spotlight and news worth knowing. Want more? Add the short weekly round-up on Thursdays. Unsubscribe in one click. Run a local business? Tell us and we'll help you get your listing looking its best.</p></div>
   <form class="form" id="su-form" style="flex:2 1 400px;min-width:0" novalidate>
     <div class="seg" role="group" aria-label="I am"><button type="button" data-kind="resident" aria-pressed="true">I live locally</button><button type="button" data-kind="business" aria-pressed="false">I run a business</button></div>
     <div class="row2"><label>Your name<input name="name" autocomplete="name" maxlength="120"></label><label>Email<input name="email" type="email" autocomplete="email" required maxlength="200"></label></div>
     <div class="biz-only" hidden><div class="row2"><label>Business name<input name="business_name" autocomplete="organization" maxlength="160"></label><label>Phone (optional)<input name="phone" type="tel" autocomplete="tel" maxlength="40"></label></div></div>
     <label class="hp" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label>
+    <div class="su-lists"><label class="check"><input type="checkbox" name="want_monthly" checked><span>Monthly newsletter (last Friday of the month)</span></label><label class="check"><input type="checkbox" name="want_weekly"><span>Weekly round-up (Thursdays)</span></label></div>
     <label class="check"><input type="checkbox" name="consent" required><span>I'm happy for woolmer to email me. You can ask us to delete your details any time. <a href="/privacy/">Privacy</a>.</span></label>
     <button class="btn btn-navy" type="submit" style="align-self:flex-start">Sign me up</button>
     <p class="msg" role="status" aria-live="polite"></p>
