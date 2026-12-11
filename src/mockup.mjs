@@ -32,7 +32,7 @@ const THEMES = {
 };
 function themeFor(cat) {
   if (cat === 'Takeaways' || cat === 'Food & catering') return ['food', THEMES.food];
-  if (cat === 'Cafés & restaurants' || cat === 'Local producers') return ['cafe', THEMES.cafe];
+  if (cat === 'Cafés & restaurants' || cat === 'Local producers' || cat === 'Delivered to your door') return ['cafe', THEMES.cafe];
   if (cat === 'Pubs & bars' || cat === 'Places to stay') return ['pub', THEMES.pub];
   if (cat === 'Hair & barbers' || cat === 'Health & beauty') return ['beauty', THEMES.beauty];
   if (cat === 'Trades & home services' || cat === 'Motoring' || cat === 'Services' || ['Law firms','Accountants','Estate agents','Banks & advice','Travel & transport','Funeral directors','Business space','Pets'].includes(cat)) return ['trade', THEMES.trade];
@@ -64,6 +64,7 @@ function tagline(p) {
     case 'Kids & family': return `Fun for families around ${a}.`;
     case 'Doctors, dentists & vets': return `Caring for ${a}.`;
     case 'Local producers': return `Made locally, in and around ${a}.`;
+    case 'Delivered to your door': return `Delivered to your door, in ${a} and the villages around.`;
     case 'Food & catering': return `Food for your event, from ${a}.`;
     default: return `Independent and local, in ${a}.`;
   }
