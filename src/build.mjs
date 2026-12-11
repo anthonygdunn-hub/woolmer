@@ -89,10 +89,10 @@ function evCard(e, bySlug) {
 // Dated one-off hours (Christmas, New Year). Only dates from today onwards are shown, so they expire by themselves.
 function specialHours(p) {
   const today = new Date().toISOString().slice(0, 10);
-  const rows = (Array.isArray(p.hours_special) ? p.hours_special : []).filter(r => r && r.date && r.date >= today).sort((a, b) => a.date.localeCompare(b.date));
+  const rows = (Array.isArray(p.hours_special) ? p.hours_special : []).filter(r => r && r.date && (r.until || r.date) >= today).sort((a, b) => a.date.localeCompare(b.date));
   if (!rows.length) return '';
   const fmtD = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Europe/London' });
-  return `<div class="panel"><h2 style="font-size:22px">Christmas and New Year opening</h2><table class="hours"><tbody>${rows.map(r => `<tr><td>${esc(r.label || '')} <span style="opacity:.7">(${fmtD(r.date)})</span></td><td>${esc(r.hours || '')}${r.note ? `<br><small>${esc(r.note)}</small>` : ''}</td></tr>`).join('')}</tbody></table><p style="font-size:14px;opacity:.75;margin-top:8px">Taken from ${esc(p.name)}'s own website. Worth checking with them before you go.</p></div>`;
+  return `<div class="panel"><h2 style="font-size:22px">Christmas and New Year opening</h2><table class="hours"><tbody>${rows.map(r => `<tr><td>${esc(r.label || '')} <span style="opacity:.7">(${fmtD(r.date)}${r.until ? ' to ' + fmtD(r.until) : ''})</span></td><td>${esc(r.hours || '')}${r.note ? `<br><small>${esc(r.note)}</small>` : ''}</td></tr>`).join('')}</tbody></table><p style="font-size:14px;opacity:.75;margin-top:8px">Taken from ${esc(p.name)}'s own website. Worth checking with them before you go.</p></div>`;
 }
 
 const CATS = [
