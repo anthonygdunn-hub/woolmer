@@ -11,8 +11,11 @@
   WB.evCols = 'id,title,place_id,venue,starts_at,ends_at,details,price,url,kind,lat,lng,town,tags,wb_places(slug,name,lat,lng)';
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function f(d, o) { o.timeZone = TZ; return new Intl.DateTimeFormat('en-GB', o).format(new Date(d)); }
-  function day(d) { return f(d, { year: 'numeric', month: '2-digit', day: '2-digit' }).split('/').reverse().join('-'); }
+  // Building a new Intl.DateTimeFormat is slow, and the What's on page formats thousands of dates,
+  // so keep one formatter per set of options and remember every day() answer.
+  var FMT = {}, DAYS = {};
+  function f(d, o) { var k = JSON.stringify(o); if (!FMT[k]) { o.timeZone = TZ; FMT[k] = new Intl.DateTimeFormat('en-GB', o); } return FMT[k].format(new Date(d)); }
+  function day(d) { var k = d instanceof Date ? +d : String(d); return DAYS[k] || (DAYS[k] = f(d, { year: 'numeric', month: '2-digit', day: '2-digit' }).split('/').reverse().join('-')); }
   function hm(d) { return f(d, { hour: 'numeric', minute: '2-digit', hour12: true }).replace(':00', '').replace(' ', ''); }
   function end(e) { return e.ends_at ? new Date(e.ends_at) : new Date(new Date(e.starts_at).getTime() + 3 * 36e5); }
   function when(e) { if (f(e.starts_at, { hour: '2-digit', minute: '2-digit', hour12: false }) === '00:00') return 'Times vary'; return hm(e.starts_at) + (e.ends_at ? '–' + hm(e.ends_at) : ''); }
@@ -116,12 +119,14 @@
 
   function renderAll(evs) {
     if (!allList) return;
-    var days = [];
-    evs.sort(function (a, b) { return sday(a) < sday(b) ? -1 : sday(a) > sday(b) ? 1 : (a.starts_at < b.starts_at ? -1 : 1); });
-    evs.forEach(function (e) { var d = sday(e); if (days.indexOf(d) < 0) days.push(d); });
+    // work out each event's day once, then group in a single pass
+    evs.forEach(function (e) { e._d = sday(e); });
+    evs.sort(function (a, b) { return a._d < b._d ? -1 : a._d > b._d ? 1 : (a.starts_at < b.starts_at ? -1 : 1); });
+    var days = [], byDay = {};
+    evs.forEach(function (e) { if (!byDay[e._d]) { byDay[e._d] = []; days.push(e._d); } byDay[e._d].push(e); });
     allList.innerHTML = days.map(function (d) {
       return '<div class="wo-day" data-day="' + d + '"><h2 class="wo-h">' + f(d + 'T12:00:00Z', { weekday: 'long', day: 'numeric', month: 'long' }) + '</h2><div class="evs">' +
-        evs.filter(function (e) { return sday(e) === d; }).map(card).join('') + '</div></div>';
+        byDay[d].map(card).join('') + '</div></div>';
     }).join('');
     var none = document.getElementById('wo-none');
     var btns = document.querySelectorAll('.wo-filter [data-f]'), dbtns = document.querySelectorAll('.wo-dist [data-d]');
@@ -137,9 +142,9 @@
       k = k || cur; cur = k;
       var wd = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(f(now, { weekday: 'short' }));
       var fri = day(new Date(now.getTime() + Math.max(0, 4 - wd) * 864e5)), sun = day(new Date(now.getTime() + (6 - wd) * 864e5));
-      var wk = day(new Date(now.getTime() + 6 * 864e5)), shown = 0;
+      var wk = day(new Date(now.getTime() + 6 * 864e5)), shown = 0, lim = /^d\d+$/.test(k) ? day(new Date(now.getTime() + (+k.slice(1) - 1) * 864e5)) : '';
       allList.querySelectorAll('.wo-day').forEach(function (el) {
-        var d = el.dataset.day, ok = k === 'all' || (k === 'today' && d === today) || (k === 'week' && d <= wk) || (/^d\d+$/.test(k) && d <= day(new Date(now.getTime() + (+k.slice(1) - 1) * 864e5))) || (k === 'weekend' && d >= fri && d <= sun);
+        var d = el.dataset.day, ok = k === 'all' || (k === 'today' && d === today) || (k === 'week' && d <= wk) || (lim && d <= lim) || (k === 'weekend' && d >= fri && d <= sun);
         var any = 0;
         el.querySelectorAll('.ev').forEach(function (c) { var tg = (c.dataset.tags || '').split(' '), v = ok && +c.dataset.mi <= dist && Object.keys(only).every(function (t) { return tg.indexOf(t) >= 0; }); c.hidden = !v; if (v) any++; });
         el.hidden = !any; if (any) shown++;
